@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sober Dice</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --text: #ffffff;
+      --panel: rgba(255,255,255,0.08);
+      --panel-border: rgba(255,255,255,0.18);
+      --yellow: #ffd60a;
+      --red: #ff3b30;
+      --orange: #ff9500;
+      --green: #34c759;
+      --purple: #af52de;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='white' fill-opacity='0.16'%3E%3Ctext x='18' y='70' font-size='52'%3E%E2%99%9F%3C/text%3E%3Ctext x='110' y='145' font-size='52'%3E%E2%99%9F%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      text-align: center;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 32px 24px 40px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: rgba(255,255,255,0.8);
+      font-size: 1.05rem;
+    }
+
+    .controls {
+      margin-bottom: 28px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 34px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--yellow);
+      color: #000;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 10px 25px rgba(255, 214, 10, 0.28);
+    }
+
+    button:hover { filter: brightness(1.03); }
+    button:active { transform: scale(0.97); }
+
+    .dice-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(90px, 1fr));
+      gap: 18px;
+      margin: 0 auto 22px;
+      max-width: 760px;
+    }
+
+    .die {
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      border: 3px solid rgba(255,255,255,0.15);
+      background: var(--panel);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), 0 12px 25px rgba(0,0,0,0.35);
+      transition: background-color 0.18s linear, transform 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .die::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.12);
+    }
+
+    .die.rolling {
+      transform: rotate(2deg) scale(1.02);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.95rem;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .result {
+      margin-top: 18px;
+      min-height: 1.5em;
+      color: rgba(255,255,255,0.88);
+      font-size: 1rem;
+    }
+
+    @media (max-width: 620px) {
+      .dice-row {
+        grid-template-columns: repeat(2, minmax(110px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Sober Dice</h1>
+    <p class="subtitle">Click <strong>Roll It</strong> to shuffle through colors like offline dice.</p>
+
+    <div class="controls">
+      <button id="rollButton" type="button">Roll It</button>
+    </div>
+
+    <section class="dice-row" aria-label="Color dice row">
+      <div class="die" aria-label="Die 1"></div>
+      <div class="die" aria-label="Die 2"></div>
+      <div class="die" aria-label="Die 3"></div>
+      <div class="die" aria-label="Die 4"></div>
+    </section>
+
+    <p class="result" id="resultText">Ready to roll.</p>
+
+    <div class="legend" aria-label="Available colors">
+      <span class="chip"><span class="dot" style="background:#ff3b30"></span>Red</span>
+      <span class="chip"><span class="dot" style="background:#ff9500"></span>Orange</span>
+      <span class="chip"><span class="dot" style="background:#ffd60a"></span>Yellow</span>
+      <span class="chip"><span class="dot" style="background:#34c759"></span>Green</span>
+      <span class="chip"><span class="dot" style="background:#af52de"></span>Purple</span>
+    </div>
+  </main>
+
+  <script>
+    const colors = [
+      { name: 'Red', value: '#ff3b30' },
+      { name: 'Orange', value: '#ff9500' },
+      { name: 'Yellow', value: '#ffd60a' },
+      { name: 'Green', value: '#34c759' },
+      { name: 'Purple', value: '#af52de' }
+    ];
+
+    const dice = Array.from(document.querySelectorAll('.die'));
+    const rollButton = document.getElementById('rollButton');
+    const resultText = document.getElementById('resultText');
+
+    function randomColor() {
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function setDieColor(die, color) {
+      die.style.backgroundColor = color.value;
+      die.dataset.colorName = color.name;
+    }
+
+    function summarizeRoll(finalColors) {
+      const names = finalColors.map(color => color.name);
+      resultText.textContent = 'Rolled: ' + names.join(', ');
+    }
+
+    function rollDice() {
+      if (rollButton.disabled) return;
+
+      rollButton.disabled = true;
+      rollButton.style.background = '#ffd60a';
+      document.body.style.backgroundColor = '#000000';
+      resultText.textContent = 'Rolling...';
+
+      dice.forEach(die => die.classList.add('rolling'));
+
+      let ticks = 0;
+      const maxTicks = 18;
+
+      const interval = setInterval(() => {
+        dice.forEach(die => setDieColor(die, randomColor()));
+        ticks += 1;
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+
+          const finalColors = dice.map(() => randomColor());
+          finalColors.forEach((color, index) => setDieColor(dice[index], color));
+
+          document.body.style.backgroundColor = '#000000';
+
+          dice.forEach(die => die.classList.remove('rolling'));
+          summarizeRoll(finalColors);
+          rollButton.disabled = false;
+        }
+      }, 90);
+    }
+
+    dice.forEach(die => setDieColor(die, randomColor()));
+    rollButton.addEventListener('click', rollDice);
+  </script>
+</body>
+</html>
